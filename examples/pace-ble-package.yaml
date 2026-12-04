@@ -1,0 +1,130 @@
+# Read-only PeiCheng/PACEEX BMS over BLE: reusable package (16 cells, 4 cell sensors).
+# Needs secrets: bms_mac, bms_serial. Include with:
+#   packages:
+#     bms: !include pace-ble-package.yaml
+# Every entity becomes "unknown" in Home Assistant when its data cannot be read
+# (no link, timeout, BMS error code, bad CRC, implausible values) - never stale.
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [pace_ble]
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: false        # we connect by MAC; passive scanning keeps Wi-Fi airtime free
+    continuous: true     # needed so ble_client can reconnect on its own
+
+ble_client:
+  - id: bms_ble
+    mac_address: !secret bms_mac
+    auto_connect: true
+
+pace_ble:
+  - id: bms
+    ble_client_id: bms_ble
+    update_interval: 15s
+    request_timeout: 3s
+    params_every: 20          # configuration registers every 20 polls (5 min)
+    expected_serial: !secret bms_serial
+
+sensor:
+  - platform: pace_ble
+    pace_ble_id: bms
+    voltage: { name: "BMS Voltage" }
+    current: { name: "BMS Current" }
+    power: { name: "BMS Power" }
+    state_of_charge: { name: "BMS SOC" }
+    state_of_health: { name: "BMS SOH" }
+    charge_cycles: { name: "BMS Cycles" }
+    remaining_capacity: { name: "BMS Remaining Capacity" }
+    full_charge_capacity: { name: "BMS Full Charge Capacity" }
+    design_capacity: { name: "BMS Design Capacity" }
+    mosfet_temperature: { name: "BMS MOSFET Temperature" }
+    ambient_temperature: { name: "BMS Ambient Temperature" }
+    cell_count: { name: "BMS Cell Count" }
+    min_cell_voltage: { name: "BMS Min Cell Voltage" }
+    max_cell_voltage: { name: "BMS Max Cell Voltage" }
+    delta_cell_voltage: { name: "BMS Cell Voltage Delta" }
+    average_cell_voltage: { name: "BMS Average Cell Voltage" }
+    min_voltage_cell: { name: "BMS Min Voltage Cell" }
+    max_voltage_cell: { name: "BMS Max Voltage Cell" }
+    balancing_cell_count: { name: "BMS Balancing Cells" }
+    balancing_bitmask: { name: "BMS Balancing Bitmask" }
+    protection_bitmask: { name: "BMS Protection Bitmask" }
+    alarm_bitmask: { name: "BMS Alarm Bitmask" }
+    fault_bitmask: { name: "BMS Fault Bitmask" }
+    balance_start_voltage: { name: "BMS Balance Start Voltage" }
+    balance_start_delta: { name: "BMS Balance Start Delta" }
+    cell_overvoltage_alarm_voltage: { name: "BMS Cell OV Alarm" }
+    cell_overvoltage_protection_voltage: { name: "BMS Cell OV Protection" }
+    cell_overvoltage_recovery_voltage: { name: "BMS Cell OV Recovery" }
+    cell_overvoltage_protection_delay: { name: "BMS Cell OV Delay" }
+    cell_undervoltage_alarm_voltage: { name: "BMS Cell UV Alarm" }
+    cell_undervoltage_protection_voltage: { name: "BMS Cell UV Protection" }
+    cell_undervoltage_recovery_voltage: { name: "BMS Cell UV Recovery" }
+    crc_errors: { name: "BMS CRC Errors" }
+    cell_voltage_1: { name: "BMS Cell 1" }
+    cell_voltage_2: { name: "BMS Cell 2" }
+    cell_voltage_3: { name: "BMS Cell 3" }
+    cell_voltage_4: { name: "BMS Cell 4" }
+    cell_voltage_5: { name: "BMS Cell 5" }
+    cell_voltage_6: { name: "BMS Cell 6" }
+    cell_voltage_7: { name: "BMS Cell 7" }
+    cell_voltage_8: { name: "BMS Cell 8" }
+    cell_voltage_9: { name: "BMS Cell 9" }
+    cell_voltage_10: { name: "BMS Cell 10" }
+    cell_voltage_11: { name: "BMS Cell 11" }
+    cell_voltage_12: { name: "BMS Cell 12" }
+    cell_voltage_13: { name: "BMS Cell 13" }
+    cell_voltage_14: { name: "BMS Cell 14" }
+    cell_voltage_15: { name: "BMS Cell 15" }
+    cell_voltage_16: { name: "BMS Cell 16" }
+    cell_temperature_1: { name: "BMS Temperature 1" }
+    cell_temperature_2: { name: "BMS Temperature 2" }
+    cell_temperature_3: { name: "BMS Temperature 3" }
+    cell_temperature_4: { name: "BMS Temperature 4" }
+
+binary_sensor:
+  - platform: pace_ble
+    pace_ble_id: bms
+    connected: { name: "BMS Connected" }
+    data_valid: { name: "BMS Data Valid" }
+    balancing: { name: "BMS Balancing" }
+    charge_mosfet: { name: "BMS Charge MOSFET" }
+    discharge_mosfet: { name: "BMS Discharge MOSFET" }
+    protection_active: { name: "BMS Protection Active" }
+    alarm_active: { name: "BMS Alarm Active" }
+    fault_active: { name: "BMS Fault Active" }
+    cell_overvoltage_protection: { name: "BMS Cell OV Protection Active" }
+    cell_undervoltage_protection: { name: "BMS Cell UV Protection Active" }
+    cell_overvoltage_alarm: { name: "BMS Cell OV Alarm Active" }
+    cell_undervoltage_alarm: { name: "BMS Cell UV Alarm Active" }
+    fully_charged: { name: "BMS Fully Charged" }
+    serial_matches: { name: "BMS Serial Matches" }
+    balancing_cell_1: { name: "BMS Balancing Cell 1" }
+    balancing_cell_2: { name: "BMS Balancing Cell 2" }
+    balancing_cell_3: { name: "BMS Balancing Cell 3" }
+    balancing_cell_4: { name: "BMS Balancing Cell 4" }
+    balancing_cell_5: { name: "BMS Balancing Cell 5" }
+    balancing_cell_6: { name: "BMS Balancing Cell 6" }
+    balancing_cell_7: { name: "BMS Balancing Cell 7" }
+    balancing_cell_8: { name: "BMS Balancing Cell 8" }
+    balancing_cell_9: { name: "BMS Balancing Cell 9" }
+    balancing_cell_10: { name: "BMS Balancing Cell 10" }
+    balancing_cell_11: { name: "BMS Balancing Cell 11" }
+    balancing_cell_12: { name: "BMS Balancing Cell 12" }
+    balancing_cell_13: { name: "BMS Balancing Cell 13" }
+    balancing_cell_14: { name: "BMS Balancing Cell 14" }
+    balancing_cell_15: { name: "BMS Balancing Cell 15" }
+    balancing_cell_16: { name: "BMS Balancing Cell 16" }
+
+text_sensor:
+  - platform: pace_ble
+    pace_ble_id: bms
+    active_protections: { name: "BMS Active Protections" }
+    active_alarms: { name: "BMS Active Alarms" }
+    active_faults: { name: "BMS Active Faults" }
+    software_version: { name: "BMS Software Version" }
+    hardware_version: { name: "BMS Hardware Version" }

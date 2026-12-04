@@ -1,0 +1,30 @@
+# Minimal standalone example: ESP32 + read-only PACE/PeiCheng BMS over BLE.
+# Copy secrets.yaml.example to secrets.yaml (git-ignored) and replace every value.
+esphome:
+  name: pace-ble-example
+
+esp32:
+  variant: esp32          # classic ESP32 (has BLE). esp-idf is recommended with BLE + Wi-Fi.
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                     # fallback hotspot; SSID defaults to the device name
+    password: !secret wifi_ap_password
+
+captive_portal:
+
+packages:
+  bms: !include pace-ble-package.yaml

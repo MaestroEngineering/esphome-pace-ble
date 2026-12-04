@@ -2,3 +2,5 @@ secrets.yaml
 .esphome/
 __pycache__/
 captures/
+private/
+build-check/
